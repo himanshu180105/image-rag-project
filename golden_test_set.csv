@@ -1,0 +1,12 @@
+id,question,reference_answer,expected_page,in_scope
+Q1,Which Rolls-Royce model is described as The Ultimate Luxury Sedan?,Rolls-Royce Phantom. The Ultimate Luxury Sedan.,2,true
+Q2,Which Rolls-Royce is an all-electric super coupe?,Rolls-Royce Spectre. All-Electric Super Coupé.,5,true
+Q3,Which Rolls-Royce model is the luxury SUV?,Rolls-Royce Cullinan. The Luxury SUV.,4,true
+Q4,What tagline describes the Rolls-Royce Ghost?,Rolls-Royce Ghost. Effortless Elegance.,3,true
+Q5,Which classic convertible Rolls-Royce is featured in the collection?,Rolls-Royce Corniche. Classic Convertible.,9,true
+Q6,Which Rolls-Royce model is called A Royal Masterpiece?,Rolls-Royce Phantom II. A Royal Masterpiece.,11,true
+Q7,What is the tagline for the Rolls-Royce Silver Cloud?,Rolls-Royce Silver Cloud. A Legend in Luxury.,10,true
+Q8,Which Rolls-Royce model is known for Open-Air Luxury?,Rolls-Royce Dawn. Open-Air Luxury.,6,true
+X1,What is the starting price of the Rolls-Royce Phantom in USD?,I couldn't find this in the document.,,false
+X2,What engine horsepower and top speed does the Rolls-Royce Cullinan have?,I couldn't find this in the document.,,false
+X3,What is the placement record of Greenfield College?,I couldn't find this in the document.,,false

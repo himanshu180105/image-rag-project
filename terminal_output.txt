@@ -1,0 +1,132 @@
+========== STEP 0: RUN INFO ==========
+Student / team : Himanshu Mitharwal
+Document       : rolls_royce_collection.pdf
+Python version : 3.12.15
+Libraries      : pymupdf==2.2, pytesseract==0.3.13, sentence-transformers==6.3.0, chromadb==1.5.9, rank-bm25==0.2.2
+OCR engine     : Tesseract 5.5.5
+LLM used       : none (grounded context passage returned as the answer)
+Run started    : 2026-12-11 15:39:16
+
+========== STEP 1: LOAD & EXTRACT (IMAGE TO TEXT) ==========
+File: rolls_royce_collection.pdf
+Pages loaded: 11
+Page | Text layer chars | Images | OCR chars | Method
+1    | 103              | 0      | 105       | OCR (Tesseract, 300 dpi)
+2    | 19               | 1      | 67        | OCR (Tesseract, 300 dpi)
+3    | 17               | 1      | 57        | OCR (Tesseract, 300 dpi)
+4    | 20               | 1      | 58        | OCR (Tesseract, 300 dpi)
+5    | 19               | 1      | 66        | OCR (Tesseract, 300 dpi)
+6    | 16               | 1      | 51        | OCR (Tesseract, 300 dpi)
+7    | 18               | 1      | 52        | OCR (Tesseract, 300 dpi)
+8    | 23               | 1      | 67        | OCR (Tesseract, 300 dpi)
+9    | 20               | 1      | 63        | OCR (Tesseract, 300 dpi)
+10   | 24               | 1      | 70        | OCR (Tesseract, 300 dpi)
+11   | 22               | 1      | 67        | OCR (Tesseract, 300 dpi)
+Total characters: 723
+
+========== STEP 2: CLEAN ==========
+Characters before cleaning: 723
+Characters after cleaning : 516
+Method                      | Count
+Whitespace Removal          | 42
+Header and Footer Removal   | 0
+Page Number Removal         | 0
+Duplicate Text Removal      | 10
+Text Normalization          | 2
+--- Sample BEFORE (page 2, first 300 characters) ---
+Rolls-Royce
+Phantom
+
+The Ultimate
+Luxury Sedan
+
+Rolls-Royce Phantom
+--- Sample AFTER (page 2, first 300 characters) ---
+Rolls-Royce Phantom. The Ultimate Luxury Sedan.
+
+========== STEP 3: CHUNK (SEMANTIC) ==========
+Method: Semantic Chunking (split where similarity between neighbouring sentences drops)
+Parameters: model=all-MiniLM-L6-v2, similarity_threshold=0.3, min_chars=120, max_chars=700, never across pages
+Number of chunks: 11
+Chunk length (characters): min 33 | avg 47 | max 106
+--- Sample chunk 1 ---
+id: p1_c00 | metadata: page 1, document rolls_royce_collection.pdf
+ROLLS-ROYCE. 10 Iconic Cars - Image Collection. A visual gallery of modern and classic Rolls-Royce models.
+--- Sample chunk 2 ---
+id: p2_c00 | metadata: page 2, document rolls_royce_collection.pdf
+Rolls-Royce Phantom. The Ultimate Luxury Sedan.
+
+========== STEP 4: EMBED ==========
+Model: sentence-transformers/all-MiniLM-L6-v2 (SBERT)
+Embedding dimension: 384
+Vectors created: 11
+Time taken: 0.01 s
+
+========== STEP 5: VECTOR STORE ==========
+Store: ChromaDB
+Collection / index name: rolls_royce_collection
+Vectors stored: 11
+Distance metric: cosine
+
+========== STEP 6: RETRIEVE (HYBRID SEARCH) ==========
+Question: Which Rolls-Royce is an all-electric super coupe?
+Rank | Chunk id | Page | Dense rank | BM25 rank | RRF score
+1    | p5_c00   | 5    | 1          | 1         | 0.0328
+2    | p7_c00   | 7    | 2          | 2         | 0.0323
+3    | p9_c00   | 9    | 5          | 4         | 0.0310
+
+========== STEP 7: ANSWERS ==========
+Q1: What tagline describes the Rolls-Royce Phantom?
+A1: Rolls-Royce Phantom. The Ultimate Luxury Sedan. [page 2]
+Sources: p2_c00, p11_c00, p3_c00
+Refused: NO (top score 0.72, threshold 0.3)
+----------
+Q2: Which Rolls-Royce model is the luxury SUV?
+A2: Rolls-Royce Cullinan. The Luxury SUV. [page 4]
+Sources: p4_c00, p2_c00, p6_c00
+Refused: NO (top score 0.78, threshold 0.3)
+----------
+Q3 (out of scope): What is the starting price of the Rolls-Royce Phantom in USD?
+A3: I couldn't find this in the document.
+Sources: p2_c00, p11_c00, p3_c00
+Refused: YES (top score 0.61, threshold 0.3)
+----------
+
+========== STEP 8: EVALUATION (K = 3) ==========
+Pipeline: Naive RAG
+ID  | Hit@3 | RR   | Correctness | Faithfulness | Refused
+Q1  | 1     | 1.00 | 1.00        | 1.00         | no
+Q2  | 1     | 1.00 | 1.00        | 1.00         | no
+Q3  | 1     | 1.00 | 1.00        | 1.00         | no
+Q4  | 1     | 1.00 | 1.00        | 1.00         | no
+Q5  | 1     | 1.00 | 1.00        | 1.00         | no
+Q6  | 1     | 0.50 | 0.31        | 1.00         | no
+Q7  | 1     | 1.00 | 1.00        | 1.00         | no
+Q8  | 1     | 1.00 | 1.00        | 1.00         | no
+X1  | -     | -    | -           | -            | yes
+X2  | -     | -    | -           | -            | yes
+X3  | -     | -    | -           | -            | yes
+
+Pipeline: Required (Hybrid)
+ID  | Hit@3 | RR   | Correctness | Faithfulness | Refused
+Q1  | 1     | 1.00 | 1.00        | 1.00         | no
+Q2  | 1     | 1.00 | 1.00        | 1.00         | no
+Q3  | 1     | 1.00 | 1.00        | 1.00         | no
+Q4  | 1     | 1.00 | 1.00        | 1.00         | no
+Q5  | 1     | 1.00 | 1.00        | 1.00         | no
+Q6  | 1     | 1.00 | 1.00        | 1.00         | no
+Q7  | 1     | 1.00 | 1.00        | 1.00         | no
+Q8  | 1     | 1.00 | 1.00        | 1.00         | no
+X1  | -     | -    | -           | -            | yes
+X2  | -     | -    | -           | -            | yes
+X3  | -     | -    | -           | -            | yes
+
+---------- SUMMARY ----------
+Pipeline           | Hit@3 | MRR  | Correctness | Faithfulness | Refusal rate
+Naive RAG          | 1.00  | 0.94 | 0.91        | 1.00         | 1.00 (3 of 3)
+Required (Hybrid)  | 1.00  | 1.00 | 1.00        | 1.00         | 1.00 (3 of 3)
+Wrongly refused in-scope questions: Naive 0 | Required 0
+Average time per question: Naive 0.01 s | Required 0.01 s
+Saved per-question results to results.csv
+
+========== RUN COMPLETE: 7.5 s ==========
